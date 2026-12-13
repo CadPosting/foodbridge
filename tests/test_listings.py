@@ -344,3 +344,21 @@ def test_detail_page_404_for_reserved_listing(app, client):
     lid = make_listing(app, donor, status="reserved")
     login(client, "c1@example.com")
     assert client.get(f"/listings/{lid}").status_code == 404
+
+    # ---------- home page links ----------
+
+def test_charity_home_page_links_to_browse(app, client):
+    make_user(app, "c1@example.com", role="charity")
+    login(client, "c1@example.com")
+    page = client.get("/").data
+    assert b"Available food" in page
+    assert b"My listings" not in page
+
+
+def test_donor_home_page_links_to_listings(app, client):
+    make_user(app, "d1@example.com")
+    login(client, "d1@example.com")
+    page = client.get("/").data
+    assert b"My listings" in page
+    assert b"New listing" in page
+    assert b"Available food" not in page
