@@ -43,3 +43,63 @@ def decide(user_id: int, decision: str) -> Any:
     log.info("Admin %s set user %s to %s", g.user["id"], user_id, DECISIONS[decision])
     flash(f"Account {DECISIONS[decision]}.")
     return redirect(url_for("admin.accounts"))
+
+# FB-08: Administrator listing moderation
+@bp.route("/listings")
+@role_required("admin")
+def listings():
+    rows = get_db().execute(
+        """SELECT listings.*, users.org_name
+           FROM listings
+           JOIN users ON listings.donor_id = users.id
+           ORDER BY listings.created_at DESC"""
+    ).fetchall()
+
+    return render_template(
+        "admin/listings.html", listings=rows
+    )
+    
+@bp.route("/listings/<int:listing_id>/remove", methods=("POST",))
+@role_required("admin")
+def remove_listing(listing_id):
+    db = get_db()
+
+    cur = db.execute(
+        """UPDATE listings
+           SET status = 'removed',
+               removed_reason = 'Removed by administrator',
+               updated_at = CURRENT_TIMESTAMP
+           WHERE id = ? AND status = 'available'""",
+        (listing_id,),
+    )
+
+    db.commit()
+
+    if cur.rowcount:
+        flash("Listing removed successfully.")
+    else:
+        flash("Listing cannot be removed.")
+
+    return redirect(url_for("admin.listings"))
+
+@bp.route("/totals")
+@role_required("admin")
+def totals():
+    rows = get_db().execute(
+        """SELECT listings.unit,
+                  COUNT(DISTINCT listings.id) AS total_listings,
+                  SUM(listings.quantity) AS total_quantity
+           FROM listings
+           WHERE EXISTS (
+               SELECT 1
+               FROM reservations
+               JOIN collections
+               ON collections.reservation_id = reservations.id
+               WHERE reservations.listing_id = listings.id
+               AND collections.donor_confirmed_at IS NOT NULL
+           )
+           GROUP BY listings.unit
+           ORDER BY listings.unit"""
+    ).fetchall()
+
+    return render_template("admin/totals.html", totals=rows)

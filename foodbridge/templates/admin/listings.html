@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Listing Moderation{% endblock %}
+
+{% block content %}
+<h1>Listing Moderation</h1>
+
+<table>
+    <tr>
+        <th>Food</th>
+        <th>Organisation</th>
+        <th>Quantity</th>
+        <th>Status</th>
+        <th>Pickup Deadline</th>
+        <th>Action</th>
+    </tr>
+
+    {% for listing in listings %}
+    <tr>
+        <td>{{ listing.title }}</td>
+        <td>{{ listing.org_name }}</td>
+        <td>{{ listing.quantity }} {{ listing.unit }}</td>
+        <td>{{ listing.status }}</td>
+        <td>{{ listing.pickup_deadline }}</td>
+        <td>
+            {% if listing.status == "available" %}
+            <form action="{{ url_for('admin.remove_listing', listing_id=listing.id) }}" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit">Remove</button>
+            </form>
+            {% endif %}
+        </td>
+    </tr>
+    {% else %}
+    <tr>
+        <td colspan="6">No food listings yet.</td>
+    </tr>
+    {% endfor %}
+</table>
+
+{% endblock %}
