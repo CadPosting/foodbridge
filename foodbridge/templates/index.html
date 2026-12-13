@@ -3,8 +3,10 @@
 {% block content %}
   <h1>FoodBridge</h1>
   {% if g.user %}<p>Logged in as {{ g.user.email }}.</p>{% else %}<p>Log in or register your organisation.</p>{% endif %}
+  {% if g.user and g.user.role == 'donor' %}
+    <p>
+      <a href="{{ url_for('listings.my_listings') }}">My listings</a> ·
+      <a href="{{ url_for('listings.create_listing') }}">New listing</a>
+    </p>
+  {% endif %}
 {% endblock %}
-{% if g.user and g.user.role == 'donor' %}
-  <p><a href="{{ url_for('listings.my_listings') }}">My listings</a> ·
-     <a href="{{ url_for('listings.create_listing') }}">New listing</a></p>
-{% endif %}

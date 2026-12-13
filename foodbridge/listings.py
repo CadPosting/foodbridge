@@ -138,12 +138,15 @@ def withdraw_listing(listing_id):
     if not can_modify(listing):
         abort(403)
     db = get_db()
-    db.execute(
+    cur = db.execute(
         """UPDATE listings
            SET status = 'withdrawn', updated_at = CURRENT_TIMESTAMP
            WHERE id = ? AND status = 'available'""",
         (listing_id,),
     )
     db.commit()
-    flash("Listing withdrawn.")
+    if cur.rowcount:
+        flash("Listing withdrawn.")
+    else:
+        flash("This listing can no longer be withdrawn.")
     return back_to_list()
