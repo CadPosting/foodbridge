@@ -1,13 +1,149 @@
 """FB-04: donors create, edit and withdraw listings (FR-02)."""
-from flask import Blueprint, render_template
+from flask import (Blueprint, abort, flash, g, redirect, render_template,
+                   request, url_for)
 
 from .auth import role_required
 from .db import get_db
 
 bp = Blueprint("listings", __name__, url_prefix="/listings")
 
+UNITS = ("kg", "portions", "items", "litres")
+
+
+def read_form(f):
+    """Return (values, error). Deadline-in-the-past rules belong to FB-05."""
+    title = f.get("title", "").strip()
+    location = f.get("pickup_location", "").strip()
+    deadline = f.get("pickup_deadline", "").strip()
+    allergens = f.get("allergens", "").strip()
+    unit = f.get("unit", "")
+    try:
+        quantity = float(f.get("quantity", ""))
+    except ValueError:
+        return None, "Quantity must be a number."
+    if not (title and location and deadline and allergens):
+        return None, "Please fill in all required fields."
+    if quantity <= 0 or unit not in UNITS:
+        return None, "Enter a quantity above 0 and choose a unit."
+    values = (
+        title,
+        f.get("description", "").strip(),
+        quantity,
+        unit,
+        location,
+        deadline,
+        allergens,
+        f.get("storage_notes", "").strip(),
+    )
+    return values, None
+
+
+def get_listing_or_404(listing_id):
+    row = get_db().execute(
+        """SELECT * FROM listings WHERE id = ?""", (listing_id,)
+    ).fetchone()
+    if row is None:
+        abort(404)
+    return row
+
+
+def can_modify(listing):
+    return g.user["role"] == "admin" or listing["donor_id"] == g.user["id"]
+
+
+def back_to_list():
+    if g.user["role"] == "donor":
+        return redirect(url_for("listings.my_listings"))
+    return redirect(url_for("index"))
+
+
+@bp.route("/")
+@role_required("donor")
+def my_listings():
+    rows = get_db().execute(
+        """SELECT * FROM listings
+           WHERE donor_id = ?
+           ORDER BY created_at DESC""",
+        (g.user["id"],),
+    ).fetchall()
+    return render_template("listings/mine.html", listings=rows)
+
 
 @bp.route("/new", methods=("GET", "POST"))
 @role_required("donor")
 def create_listing():
-    return render_template("listings/listings.html")
+    if request.method == "POST":
+        values, error = read_form(request.form)
+        if error is None:
+            db = get_db()
+            db.execute(
+                """INSERT INTO listings
+                   (donor_id, title, description, quantity, unit,
+                    pickup_location, pickup_deadline, allergens, storage_notes)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (g.user["id"], *values),
+            )
+            db.commit()
+            flash("Listing created.")
+            return redirect(url_for("listings.my_listings"))
+        flash(error)
+        return render_template(
+            "listings/listings.html", form=request.form, editing=False
+        ), 400
+    return render_template("listings/listings.html", form={}, editing=False)
+
+
+@bp.route("/<int:listing_id>/edit", methods=("GET", "POST"))
+@role_required("donor", "admin")
+def edit_listing(listing_id):
+    listing = get_listing_or_404(listing_id)
+    if not can_modify(listing):
+        abort(403)
+    if listing["status"] != "available":
+        flash("This listing can no longer be edited.")
+        return back_to_list()
+
+    if request.method == "POST":
+        values, error = read_form(request.form)
+        if error is None:
+            db = get_db()
+            cur = db.execute(
+                """UPDATE listings
+                   SET title = ?, description = ?, quantity = ?, unit = ?,
+                       pickup_location = ?, pickup_deadline = ?,
+                       allergens = ?, storage_notes = ?,
+                       updated_at = CURRENT_TIMESTAMP
+                   WHERE id = ? AND status = 'available'""",
+                (*values, listing_id),
+            )
+            db.commit()
+            if cur.rowcount:
+                flash("Listing updated.")
+            else:
+                flash("The listing changed and was not saved.")
+            return back_to_list()
+        flash(error)
+        return render_template(
+            "listings/listings.html", form=request.form, editing=True
+        ), 400
+    return render_template(
+        "listings/listings.html", form=dict(listing), editing=True
+    )
+
+
+@bp.route("/<int:listing_id>/withdraw", methods=("POST",))
+@role_required("donor", "admin")
+def withdraw_listing(listing_id):
+    listing = get_listing_or_404(listing_id)
+    if not can_modify(listing):
+        abort(403)
+    db = get_db()
+    db.execute(
+        """UPDATE listings
+           SET status = 'withdrawn', updated_at = CURRENT_TIMESTAMP
+           WHERE id = ? AND status = 'available'""",
+        (listing_id,),
+    )
+    db.commit()
+    flash("Listing withdrawn.")
+    return back_to_list()
