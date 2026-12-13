@@ -185,7 +185,6 @@ def test_withdraw_needs_post(app, client):
     assert client.get(f"/listings/{lid}/withdraw").status_code == 405
     assert get_listing(app, lid)["status"] == "available"
 
-    
 def test_withdraw_reserved_listing_says_so(app, client):
     donor = make_user(app, "d1@example.com")
     lid = make_listing(app, donor, status="reserved")
@@ -193,7 +192,6 @@ def test_withdraw_reserved_listing_says_so(app, client):
     resp = client.post(f"/listings/{lid}/withdraw", follow_redirects=True)
     assert b"can no longer be withdrawn" in resp.data
     assert get_listing(app, lid)["status"] == "reserved"
-
 
 # ---------- my listings ----------
 
@@ -205,4 +203,4 @@ def test_my_listings_shows_only_own(app, client):
     login(client, "d1@example.com")
     page = client.get("/listings/").data
     assert b"Mine" in page
-    assert b"Somebody else" not in xsd
+    assert b"Somebody else" not in page
