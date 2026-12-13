@@ -1,34 +1,46 @@
 {% extends "base.html" %}
-{% block title %}New listing{% endblock %}
+{% block title %}{{ "Edit listing" if editing else "New listing" }}{% endblock %}
 {% block content %}
-  <h1>Create a food listing</h1>
+  <h1>{{ "Edit listing" if editing else "Create a food listing" }}</h1>
   <form method="post">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-    <label>Food description
-      <input type="text" name="description" required>
+    <label>Food name
+      <input type="text" name="title" value="{{ form.get('title', '') }}" required>
+    </label>
+
+    <label>Details (optional)
+      <input type="text" name="description" value="{{ form.get('description', '') }}">
     </label>
 
     <label>Quantity
-      <input type="number" name="quantity" min="1" required>
+      <input type="number" name="quantity" min="0.01" step="any" value="{{ form.get('quantity', '') }}" required>
     </label>
 
     <label>Unit
       <select name="unit" required>
-        <option value="kg">kg</option>
-        <option value="portions">portions</option>
-        <option value="boxes">boxes</option>
+        {% for u in ["kg", "portions", "items", "litres"] %}
+          <option value="{{ u }}" {% if form.get('unit') == u %}selected{% endif %}>{{ u }}</option>
+        {% endfor %}
       </select>
     </label>
 
-    <label>Allergens
-      <input type="text" name="allergens" placeholder="Write 'unknown' if not sure" required>
+    <label>Allergens / ingredients
+      <input type="text" name="allergens" value="{{ form.get('allergens', '') }}" placeholder="Write 'unknown' if not sure" required>
+    </label>
+
+    <label>Storage notes (optional)
+      <input type="text" name="storage_notes" value="{{ form.get('storage_notes', '') }}">
+    </label>
+
+    <label>Pickup address
+      <input type="text" name="pickup_location" value="{{ form.get('pickup_location', '') }}" required>
     </label>
 
     <label>Pickup deadline
-      <input type="datetime-local" name="pickup_deadline" required>
+      <input type="datetime-local" name="pickup_deadline" value="{{ form.get('pickup_deadline', '') }}" required>
     </label>
 
-    <button type="submit">Create listing</button>
+    <button type="submit">{{ "Save changes" if editing else "Create listing" }}</button>
   </form>
 {% endblock %}

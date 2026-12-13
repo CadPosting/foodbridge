@@ -30,6 +30,8 @@ CREATE TABLE listings (
     donor_id        INTEGER NOT NULL REFERENCES users (id),
     title           TEXT    NOT NULL CHECK (length(trim(title)) > 0),
     description     TEXT    NOT NULL DEFAULT '',
+    allergens       TEXT    NOT NULL DEFAULT 'unknown',
+    storage_notes   TEXT    NOT NULL DEFAULT '',
     quantity        REAL    NOT NULL CHECK (quantity > 0),
     unit            TEXT    NOT NULL CHECK (unit IN ('kg', 'portions', 'items', 'litres')),
     pickup_location TEXT    NOT NULL CHECK (length(trim(pickup_location)) > 0),
