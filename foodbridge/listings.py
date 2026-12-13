@@ -186,4 +186,4 @@ def listing_detail(listing_id):
     ).fetchone()
     if row is None or row["status"] != "available":
         abort(404)
-    return render_template("listings/detail.html", l=row, now=now_str())
+    return render_template("listings/mine.html", listings=rows, now=now_str())
