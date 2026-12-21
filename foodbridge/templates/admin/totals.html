@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Collection Totals{% endblock %}
+
+{% block content %}
+<h1>Collection Totals</h1>
+
+<p>Total confirmed listings: {{ totals | sum(attribute='total_listings') }}</p>
+
+<table>
+    <tr>
+        <th>Unit</th>
+        <th>Collected Listings</th>
+        <th>Total Quantity</th>
+    </tr>
+
+    {% for row in totals %}
+    <tr>
+        <td>{{ row.unit }}</td>
+        <td>{{ row.total_listings }}</td>
+        <td>{{ row.total_quantity }}</td>
+    </tr>
+    {% else %}
+    <tr>
+        <td colspan="3">No confirmed collections yet.</td>
+    </tr>
+    {% endfor %}
+</table>
+
+{% endblock %}
