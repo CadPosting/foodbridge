@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Pending Collections{% endblock %}
+
+{% block content %}
+<h1>Pending Collections</h1>
+
+<table>
+    <tr>
+        <th>Food</th>
+        <th>Quantity</th>
+        <th>Charity</th>
+        <th>Pickup Recorded</th>
+        <th>Action</th>
+    </tr>
+
+    {% for r in reservations %}
+    <tr>
+        <td>{{ r.title }}</td>
+        <td>{{ r.quantity }} {{ r.unit }}</td>
+        <td>{{ r.charity }}</td>
+        <td>{{ r.charity_recorded_at }}</td>
+        <td>
+            <form action="{{ url_for('reservations.confirm', reservation_id=r.id) }}" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit">Confirm Collection</button>
+            </form>
+        </td>
+    </tr>
+    {% else %}
+    <tr>
+        <td colspan="5">No pending collections.</td>
+    </tr>
+    {% endfor %}
+</table>
+
+{% endblock %}
