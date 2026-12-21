@@ -50,7 +50,22 @@ The measurement covers server-side response time using
 the Flask test client, excluding network and browser
 rendering time.
 
-Charity browse page performance testing remains pending.
+### Charity Browse Page Performance
+
+The charity browsing feature was tested separately
+using the FB-05 development branch.
+
+| Metric | Result |
+|--------|--------|
+| Number of listings | 100 |
+| Required response time | Under 3 seconds |
+| Actual response time | 0.0308 seconds |
+| HTTP status code | 200 |
+| Result | PASS |
+
+All 100 listings were successfully returned.
+The measurement excludes browser rendering and network delays.
+Retesting after integration into main is recommended.
 
 ## 3. Usability Testing
 
@@ -80,12 +95,15 @@ complete the reservation task within 120 seconds.
 
 Overall result: Pending
 
+
 ## 4. Current Summary
 
-- Automated tests conducted: 6
-- Passed: 6
+- Automated tests conducted: 7
+- Passed: 7
 - Failed: 0
 - Pass rate: 100%
 
-Additional performance and usability testing remains
-to be completed.
+Six tests were conducted on the FB-14 branch and one
+additional performance test on the FB-05 branch.
+
+Usability testing remains pending.
