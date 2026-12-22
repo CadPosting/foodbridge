@@ -1,8 +1,19 @@
 # FoodBridge local preview
 
-Run `python demo.py` with the project requirements installed. The browser opens at a local address printed in the terminal. Close the server with Ctrl+C. Each restart creates a fresh temporary database with six fictional Istanbul donations. This preview does not initialise or overwrite the normal database.
+Run `python demo.py` with the project requirements installed. The browser opens at a local address printed in the terminal. Keep that terminal open and use Ctrl+C to stop the server. Each restart creates a fresh temporary database with 100 fictional Istanbul donations. This preview does not initialise or overwrite the normal database.
 
 Sign in using donor@example.com, charity@example.com or admin@example.com. The shared password is `FoodDemo26!`. These credentials apply only to the sample accounts. Do not enter personal data in the prototype.
+
+## FB-15 sample data and timing
+
+Orchard Kitchen has ten fictional pickup counters across ten districts. The 100 distinct food listings cover four units (kg, items, litres and portions). Pickup deadlines start two hours after launch and increase in ten-minute steps. Each item includes illustrative ingredient and storage notes.
+
+1. Start a fresh demo before adding or reserving anything. The donor dashboard should show 100 total listings.
+2. Log in as the charity and open Available food. Search for `Kadıköy` to see ten results. Clear the search to restore all 100.
+3. To check server response times, run `python -m pytest -q -s tests/test_demo.py` in the project environment. Each timed test checks the response for all 100 food titles and a duration under three seconds. Database setup and login are excluded.
+4. For browser page load evidence, open the browser's Network panel, disable cache, reload the listing page and record the Load time separately. Repeat for My listings as donor and Available food as charity.
+
+Restarting discards all demo changes, including new registrations and reservations.
 
 ## Walkthrough
 

@@ -11,7 +11,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe demo.py
 ```
 
-See [demo accounts and walkthrough](docs/interface.md). The demo uses a fresh temporary database every time.
+See [demo accounts and walkthrough](docs/interface.md). Each run starts with 100 fictional Istanbul listings in a fresh temporary database. To run the FB-15 checks, use `.\.venv\Scripts\python.exe -m pytest -q -s tests/test_demo.py`.
 
 ## Run locally
 ```bash
