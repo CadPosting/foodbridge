@@ -13,7 +13,7 @@ Sign in using donor@example.com, charity@example.com or admin@example.com. The s
 
 ## Integration
 
-This interface builds on the browsing and collection features in PRs #23 and #25. The listing page includes the Reserve action from FB-06 and adapts the initial tests from PR #28. The server and interface both treat the deadline minute as expired. Once a charity reserves a listing, only that charity can revisit its detail page. Check the current PR #28 tests before merging because that branch expects a 404 even for the reserving charity.
+The listing page follows the Reserve workflow from PR #28. Only approved charities can reserve a listing before its pickup deadline. The page and server both treat the deadline minute as expired. After reservation, the listing disappears from Available food and its old detail URL returns 404 for all charities. The reserving charity can check the pickup address, cancel before pickup or record the handover under My reservations.
 
 ## Design assets
 

@@ -5,7 +5,7 @@
   <h1>Account review</h1>
   <p>{{ 'Your organisation is waiting for admin approval.' if g.user.status == 'pending' else 'Your organisation is not approved.' }}</p>
 {% else %}
-  {% set expired = l.status == 'available' and l.pickup_deadline <= now %}
+  {% set expired = l.pickup_deadline <= now %}
   <article class="panel narrow">
     <a href="{{ url_for('listings.browse') }}">← Back to available food</a>
     <h1>{{ l.title }}</h1>
@@ -19,8 +19,6 @@
     </dl>
     {% if expired %}
       <p class="notice"><strong>Expired</strong> · This listing has expired and cannot be reserved.</p>
-    {% elif l.status == 'reserved' %}
-      <p class="notice">You’ve already reserved this donation. <a href="{{ url_for('reservations.mine') }}">My reservations</a></p>
     {% else %}
       <form method="post" action="{{ url_for('reservations.reserve',listing_id=l.id) }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
