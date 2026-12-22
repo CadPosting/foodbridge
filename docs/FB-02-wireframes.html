@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>FoodBridge | FB-02 requirements and wireframes</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+* {box-sizing:border-box}
+:root {--ink:#163730; --light:#eef3ef; --line:#bacac3; --gray:#50625c; --accent:#106b53}
+body {margin:0;background:#e1e7e4;font:16px/1.42 "Segoe UI",Arial,sans-serif;color:var(--ink)}
+a {color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+main {margin:auto;max-width:1120px}
+section {margin:24px auto;background:white;min-height:790px;display:flex;flex-direction:column;padding:27px 50px 20px}
+header,footer,.between,.bar,.buttons,.nav {display:flex;align-items:center;gap:12px}
+header,footer,.between,.bar {justify-content:space-between}
+header,.label,.cap,footer,.meta {font:600 13px/1.3 Consolas,monospace;letter-spacing:1.1px;text-transform:uppercase}
+header {padding-bottom:13px;border-bottom:2px solid var(--ink);color:var(--accent)}
+footer {margin-top:auto;border-top:1px solid var(--line);color:var(--gray);padding-top:15px;font-size:12px}
+h1,h2,h3,p {margin:0}
+h1,h2 {font-size:37px;line-height:1.14;letter-spacing:-1.3px;margin:16px 0 6px}
+h1 {font-size:46px}
+p {color:var(--gray)}
+.cols {display:grid;grid-template-columns:1fr 1fr;gap:30px;margin:17px 0 15px}
+.cap {display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.cap b {background:var(--ink);color:white;padding:5px 10px}
+.frame {border:1.5px solid #667572;border-radius:9px;overflow:hidden;height:372px;font:14px/1.32 Arial,sans-serif;color:#263836}
+.bar {background:#f2f4f3;border-bottom:1px solid #c5cecb;padding:11px 17px;font-size:12px}
+.bar strong {font-size:15px;letter-spacing:-.4px}
+.bar strong:before {content:"";display:inline-block;width:13px;height:9px;background:#455856;border-radius:1px 1px 10px 10px;margin-right:6px}
+.inside {padding:14px 20px}
+h3 {font-size:22px;letter-spacing:-.6px;margin:0 0 10px}
+.between h3 {margin:0}
+.buttons {gap:9px;flex-wrap:wrap}
+.btn {display:inline-block;padding:8px 14px;border:1px solid #394f4a;border-radius:5px;font-size:13px;font-weight:600;background:#394f4a;color:white;white-space:nowrap}
+.alt {background:white;color:#344b45}
+.fields {display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin:8px 0 9px}
+.field {font-weight:600;font-size:12px}
+.field div,.search {border:1px solid #9eafaa;border-radius:4px;padding:4px 8px;margin-top:2px;font-size:14px;font-weight:400}
+.search {color:#53665f;margin-bottom:12px}
+.big {grid-column:1/-1}
+.split {display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:16px;margin:25px 0}
+.hero {font-size:28px;line-height:1.06;font-weight:bold;letter-spacing:-1.2px;margin-bottom:12px}
+.image {border:1px solid #acb8b5;background:linear-gradient(to top right,transparent 49.6%,#bec8c5 50%,transparent 50.4%),linear-gradient(to bottom right,transparent 49.6%,#bec8c5 50%,transparent 50.4%);height:138px;display:grid;place-items:center}
+.image span {background:white;padding:5px;font-size:12px}
+.blk {border:1px solid #bdc9c5;border-radius:5px;padding:10px;margin:9px 0}
+.hint {padding:10px 12px;background:#eff3f1;margin:12px 0;font-size:13px}
+.inside .buttons {margin-top:12px}
+.inside small {display:block;font-size:13px;margin:6px 0;color:#465d55}
+.pairs {display:grid;grid-template-columns:35% 65%;gap:8px 0;margin:13px 0}
+.pairs span:nth-child(odd) {color:#51655f}
+.stats {display:flex;gap:8px;margin:14px 0}
+.stats div {flex:1;border:1px solid #c2ccc7;padding:10px;font-size:12px}
+.stats b {font-size:21px;display:block}
+table {border-collapse:collapse;width:100%;font-size:15px;text-align:left}
+th,td {padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th {background:var(--light);font-size:14px}
+td:first-child {font-weight:600;white-space:nowrap}
+.inside table {font-size:13px;margin:14px 0}
+.inside th,.inside td {padding:10px 6px;vertical-align:middle;font-size:13px}
+.inside td:first-child {white-space:normal}
+.inside td .btn {padding:5px 9px;font-size:12px}
+.note {margin-top:11px;line-height:1.36;color:#40534d;font-size:15px}
+.note strong {color:var(--ink)}
+.banner {background:var(--light);border-left:4px solid var(--accent);padding:12px 17px;margin:0 0 12px;font-size:15px}
+.flow {display:flex;align-items:center;justify-content:space-between;gap:11px;margin:25px 0}
+.flow span {font-weight:600;font-size:16px}
+.flow i {font-style:normal;color:var(--accent);font-size:20px}
+.flow b {display:block;color:var(--accent);margin-bottom:4px;font:600 13px Consolas,monospace;letter-spacing:.8px}
+.nav {flex-wrap:wrap;gap:16px;margin:20px 0;font-size:15px;font-weight:600}
+.intro {font-size:17px;max-width:960px}
+.review {margin:21px 0}
+.review td {height:52px}
+.ref {font-size:14px;margin-bottom:18px}
+@page {size:A4 landscape;margin:0}
+@media print {
+  * {print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  body {background:white}
+  main {max-width:none}
+  section {height:209mm;min-height:0;margin:0;break-after:page}
+  section:last-child {break-after:auto}
+}
+@media screen and (max-width:1000px) {
+  section {margin:10px auto;padding:24px}
+  .cols {grid-template-columns:1fr}
+  .frame {height:auto;min-height:335px}
+  .flow,header,footer {flex-wrap:wrap}
+  .matrix {overflow:auto}
+  .matrix table {min-width:700px}
+  h1,h2 {font-size:32px}
+}
+@media screen and (max-width:530px) {
+  section {padding:16px}
+  .inside {padding:14px}
+  .fields,.split {grid-template-columns:1fr}
+  .frame {overflow:auto}
+  .inside table {min-width:365px}
+  .between,.bar,.stats {flex-wrap:wrap}
+  .pairs {grid-template-columns:1fr;gap:4px}
+}
+</style></head><body><main>
+<section id="p1"><header><span>FoodBridge &nbsp; / &nbsp; FB-02</span><span>Requirements review &nbsp; / &nbsp; v1.0</span></header><h1>Requirements and wireframes</h1><p class="intro">Follow one donation from Orchard Kitchen to Neighbourhood Pantry. The screens use fictional Istanbul data and show the proposed interface for team review.</p><div class="flow"><span><b>01 · ACCESS</b>Approve an account</span><i>→</i><span><b>02 · DONOR</b>Post food</span><i>→</i><span><b>03 · CHARITY</b>Reserve and collect</span><i>→</i><span><b>04 · DONOR</b>Confirm pickup</span><i>→</i><span><b>05 · ADMIN</b>Check totals</span></div><div class="matrix"><table><thead>
+<tr><th>ID</th><th>Capability</th><th>What the team should verify</th><th>Screens</th></tr></thead><tbody>
+<tr><td>FR-01</td><td>Accounts and access</td><td>Only approved organisations can post or reserve. Each role has its own controls.</td><td><a href="#p2">S01–02</a> / <a href="#p3">S03–04</a></td></tr>
+<tr><td>FR-02</td><td>Donation listings</td><td>Reject invalid entries. Limit changes to the listing owner or an administrator.</td><td><a href="#p4">S05–06</a></td></tr>
+<tr><td>FR-03</td><td>Browse food</td><td>Show the pickup details. Mark expired food and prevent reservation.</td><td><a href="#p5">S07–08</a></td></tr>
+<tr><td>FR-04</td><td>Reserve or cancel</td><td>Reserve the whole listing once. After cancellation, check the deadline before offering it again.</td><td><a href="#p5">S08</a> / <a href="#p6">S09</a></td></tr>
+<tr><td>FR-05</td><td>Collection tracking</td><td>Require the reserving charity to record pickup before the donor can confirm.</td><td><a href="#p6">S09–10</a></td></tr>
+<tr><td>FR-06</td><td>Administration</td><td>Review accounts, remove unsuitable listings and total confirmed collections by unit.</td><td><a href="#p3">S04</a> / <a href="#p7">S11–12</a></td></tr></tbody></table></div><div class="nav"><a href="#p2">Get started</a><a href="#p3">Account review</a><a href="#p4">Donor</a><a href="#p5">Charity</a><a href="#p6">Handover</a><a href="#p7">Admin</a><a href="#p8">Team review →</a></div><p class="ref">Bashar Abdulaziz leads the review. Use the underlined links to change pages. The outlined screens are static wireframes.</p>
+<footer><span>SEN4100 &nbsp; / &nbsp; WBS 1.2.1 &nbsp; / &nbsp; Activity A</span><a href="#p1">Screen index</a><span>Review draft &nbsp; · &nbsp; 01 / 08</span></footer></section>
+<section id="p2"><header><span>FoodBridge &nbsp; / &nbsp; FB-02</span><span>FR-01 &nbsp; / &nbsp; Public access</span></header><h2>Register an organisation</h2><p class="intro">A donor or charity starts on the homepage. The registration form carries over the selected account type.</p><div class="cols">
+<article><div class="cap"><b>S01</b>Visitor · Home</div>
+<div class="frame"><div class="bar"><strong>FoodBridge</strong><span>Home &nbsp; / &nbsp; How it works &nbsp; / &nbsp; FAQs &nbsp; / &nbsp; Log in</span></div><div class="inside"><div class="split"><div><div class="hero">Good food.<br>Better shared.</div>Connect food donors and charities in Istanbul.</div><div class="image"><span>Donation illustration</span></div></div><div class="buttons"><span class="btn">Donate food</span><span class="btn alt">Join as a charity</span></div><div class="hint">How it works &nbsp; · &nbsp; List food → Reserve → Collect</div></div></div><p class="note"><strong>Choose a role.</strong> Donate food selects Donor. Join as a charity selects Charity. Returning users choose Log in.</p></article>
+<article><div class="cap"><b>S02</b>Donor or charity · Sign up</div>
+<div class="frame"><div class="bar"><strong>FoodBridge</strong><span>Log in &nbsp; / &nbsp; Get started</span></div><div class="inside"><h3>Join FoodBridge</h3>
+<div class="fields">
+<div class="field ">Account type<div>Charity &nbsp; ▾</div></div>
+<div class="field ">Organisation name<div>Neighbourhood Pantry</div></div>
+<div class="field big">Email<div>charity@example.com</div></div>
+<div class="field big">Password · at least 8 characters<div>••••••••••••</div></div></div><div class="buttons"><span class="btn">Register</span></div></div></div><p class="note"><strong>Submit once.</strong> A valid registration creates a pending account. A duplicate email or a short password prompts a correction.</p></article></div>
+<div class="banner"><strong>Review check &nbsp; </strong>Register a charity, then try to reserve a listing before approval. The server must refuse the request. Administrator accounts cannot be created through this form.</div>
+<footer><span>SEN4100 &nbsp; / &nbsp; WBS 1.2.1 &nbsp; / &nbsp; Activity A</span><a href="#p1">Screen index</a><span>Review draft &nbsp; · &nbsp; 02 / 08</span></footer></section>
+<section id="p3"><header><span>FoodBridge &nbsp; / &nbsp; FB-02</span><span>FR-01 + FR-06 &nbsp; / &nbsp; Account review</span></header><h2>Control access by role</h2><p class="intro">An organisation can sign in while it waits for review. The administrator decides whether it can use the donation features.</p><div class="cols">
+<article><div class="cap"><b>S03</b>Organisation · Log in</div>
+<div class="frame"><div class="bar"><strong>FoodBridge</strong><span>Home &nbsp; / &nbsp; Log in</span></div><div class="inside"><h3>Welcome back</h3>
+<div class="fields">
+<div class="field big">Email<div>charity@example.com</div></div>
+<div class="field big">Password<div>••••••••••••</div></div></div><div class="buttons"><span class="btn">Log in</span></div><div class="hint"><b>After login</b> &nbsp; Your account is waiting for admin approval.</div></div></div><p class="note"><strong>Check the status.</strong> Pending or rejected users see a message. Approved users see their organisation’s dashboard and role-specific actions.</p></article>
+<article><div class="cap"><b>S04</b>Administrator · Accounts</div>
+<div class="frame"><div class="bar"><strong>FoodBridge</strong><span>Accounts &nbsp; / &nbsp; Moderation &nbsp; / &nbsp; Collection totals</span></div><div class="inside"><h3>Organisation accounts</h3><div class="blk"><div class="between"><b>Neighbourhood Pantry</b>Pending</div><small>charity@example.com · Charity · 22 Dec</small><div class="buttons"><span class="btn">Approve</span><span class="btn alt">Reject</span></div></div><div class="blk"><div class="between"><b>Orchard Kitchen</b>Approved</div><small>donor@example.com · Donor · 21 Dec</small></div></div></div><p class="note"><strong>Review the organisation.</strong> Pending accounts appear first. Approving a charity enables browsing and reservations. Rejection leaves those actions blocked.</p></article></div>
+<div class="banner"><strong>Review check &nbsp; </strong>Sign in as a donor and try to open the admin accounts page directly. The server must deny access even when the user knows the address.</div>
+<footer><span>SEN4100 &nbsp; / &nbsp; WBS 1.2.1 &nbsp; / &nbsp; Activity A</span><a href="#p1">Screen index</a><span>Review draft &nbsp; · &nbsp; 03 / 08</span></footer></section>
+<section id="p4"><header><span>FoodBridge &nbsp; / &nbsp; FB-02</span><span>FR-02 &nbsp; / &nbsp; Donor</span></header><h2>Create and manage a listing</h2><p class="intro">Orchard Kitchen offers 12 sesame simit at its Kadıköy pickup counter. The donor can edit it until reservation.</p><div class="cols">
+<article><div class="cap"><b>S05</b>Donor · My listings</div>
+<div class="frame"><div class="bar"><strong>FoodBridge</strong><span>Dashboard &nbsp; / &nbsp; My listings &nbsp; / &nbsp; Pending collections</span></div><div class="inside"><div class="between"><h3>My listings</h3><span class="btn">+ New listing</span></div><table><thead>
+<tr><th>Food</th><th>Quantity</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+<tr><td>Sesame simit</td><td>12 items</td><td>Available</td><td><b>Edit · Withdraw</b></td></tr>
+<tr><td>Lentil soup</td><td>8 portions</td><td>Reserved</td><td>—</td></tr>
+<tr><td>Apples</td><td>4 kg</td><td>Collected</td><td>—</td></tr></tbody></table><div class="hint">Pickup deadline for the simit &nbsp; · &nbsp; 23 Dec, 18:00</div></div></div><p class="note"><strong>Available listings.</strong> The owner can edit or withdraw the offer. A past deadline displays Expired. Reserved and collected rows have no edit controls.</p></article>
+<article><div class="cap"><b>S06</b>Donor · New or edited listing</div>
+<div class="frame"><div class="bar"><strong>FoodBridge</strong><span>Dashboard &nbsp; / &nbsp; My listings &nbsp; / &nbsp; Pending collections</span></div><div class="inside"><h3>Create a food listing</h3>
+<div class="fields">
+<div class="field ">Food name<div>Sesame simit</div></div>
+<div class="field ">Details · optional<div>Two trays</div></div>
+<div class="field ">Quantity<div>12</div></div>
+<div class="field ">Unit<div>items &nbsp; ▾</div></div>
+<div class="field ">Allergens / ingredients<div>Wheat, sesame</div></div>
+<div class="field ">Storage notes · optional<div>Store covered</div></div>
+<div class="field ">Pickup address<div>Demo counter 1, Kadıköy</div></div>
+<div class="field ">Pickup deadline<div>23 Dec 2026, 18:00</div></div></div><div class="buttons"><span class="btn">Create listing</span></div></div></div><p class="note"><strong>Validate before saving.</strong> Require a positive quantity, unit, name, pickup address, future deadline and ingredient details or an explicit “unknown”.</p></article></div>
+<div class="banner"><strong>Review check &nbsp; </strong>Try a past deadline, then correct it and save. Check that another donor cannot edit the listing. The owner and an administrator may edit an available listing.</div>
+<footer><span>SEN4100 &nbsp; / &nbsp; WBS 1.2.1 &nbsp; / &nbsp; Activity A</span><a href="#p1">Screen index</a><span>Review draft &nbsp; · &nbsp; 04 / 08</span></footer></section>
+<section id="p5"><header><span>FoodBridge &nbsp; / &nbsp; FB-02</span><span>FR-03 + FR-04 &nbsp; / &nbsp; Charity</span></header><h2>Find food and reserve it</h2><p class="intro">An approved charity searches by food, donor or location. Selecting a result opens the full offer before the charity commits.</p><div class="cols">
+<article><div class="cap"><b>S07</b>Charity · Available food</div>
+<div class="frame"><div class="bar"><strong>FoodBridge</strong><span>Dashboard &nbsp; / &nbsp; Available food &nbsp; / &nbsp; My reservations</span></div><div class="inside"><h3>Available food</h3><div class="search">Search food, donor or location</div><div class="blk"><div class="between"><b>Sesame simit</b>Available</div><small>12 items · Orchard Kitchen · Kadıköy</small><div class="between">23 Dec, 18:00<b>View details →</b></div></div><div class="blk"><div class="between"><b>Olive bread</b>Expired</div><small>9 items · Orchard Kitchen · Fatih</small><div class="between">22 Dec, 09:00<b>View details →</b></div></div></div></div><p class="note"><strong>Check availability.</strong> Show the earliest active deadlines first. Expired offers stay labelled. Reserved, removed and withdrawn offers leave the list.</p></article>
+<article><div class="cap"><b>S08</b>Charity · Listing details</div>
+<div class="frame"><div class="bar"><strong>FoodBridge</strong><span>Dashboard &nbsp; / &nbsp; Available food &nbsp; / &nbsp; My reservations</span></div><div class="inside"><h3>Sesame simit</h3><b>Orchard Kitchen · 12 items</b><small>Two trays</small><div class="pairs"><span>Ingredients</span><span>Wheat, sesame</span><span>Storage</span><span>Store covered</span><span>Pickup address</span><span>Demo counter 1, Kadıköy</span><span>Deadline</span><span>23 Dec, 18:00</span></div><div class="buttons"><span class="btn">Reserve</span></div><small>← Back to available food</small></div></div><p class="note"><strong>Reserve all 12 items.</strong> Only an approved charity may reserve an available donation before the deadline. An expired detail page has no Reserve button.</p></article></div>
+<div class="banner"><strong>Review check &nbsp; </strong>Have two charities attempt the same reservation at once. Only one active reservation may exist. The other charity should see that the food is unavailable.</div>
+<footer><span>SEN4100 &nbsp; / &nbsp; WBS 1.2.1 &nbsp; / &nbsp; Activity A</span><a href="#p1">Screen index</a><span>Review draft &nbsp; · &nbsp; 05 / 08</span></footer></section>
+<section id="p6"><header><span>FoodBridge &nbsp; / &nbsp; FB-02</span><span>FR-04 + FR-05 &nbsp; / &nbsp; Handover</span></header><h2>Record pickup and confirm collection</h2><p class="intro">The charity records pickup first. The donation remains reserved until the donor confirms that handover.</p><div class="cols">
+<article><div class="cap"><b>S09</b>Charity · My reservations</div>
+<div class="frame"><div class="bar"><strong>FoodBridge</strong><span>Dashboard &nbsp; / &nbsp; Available food &nbsp; / &nbsp; My reservations</span></div><div class="inside"><h3>My reservations</h3><div class="blk"><div class="between"><b>Sesame simit · 12 items</b>Active</div><small>Orchard Kitchen · Demo counter 1, Kadıköy</small>Pick up by 23 Dec, 18:00<div class="buttons"><span class="btn">Record pickup</span><span class="btn alt">Cancel</span></div></div><div class="hint"><b>After pickup</b><br>Waiting for donor confirmation</div><small>The two actions above disappear after pickup.</small></div></div><p class="note"><strong>Cancel before pickup.</strong> Return the offer to the available list only if time remains. Otherwise show it as expired. Recording pickup blocks cancellation.</p></article>
+<article><div class="cap"><b>S10</b>Donor · Pending collections</div>
+<div class="frame"><div class="bar"><strong>FoodBridge</strong><span>Dashboard &nbsp; / &nbsp; My listings &nbsp; / &nbsp; Pending collections</span></div><div class="inside"><h3>Pending collections</h3><div class="blk"><b>Sesame simit · 12 items</b><div class="pairs"><span>Charity</span><span>Neighbourhood Pantry</span><span>Pickup (UTC)</span><span>23 Dec 2026, 13:40</span></div><div class="buttons"><span class="btn">Confirm collection</span></div></div><div class="hint"><b>After confirmation</b><br>My listings shows Collected. The charity sees Completed.</div></div></div><p class="note"><strong>Confirm once.</strong> Only the listing’s donor can confirm. Record both timestamps and count this donation once, even if the donor submits twice.</p></article></div>
+<div class="banner"><strong>Review check &nbsp; </strong>Try confirming before pickup and from a different donor account. Both attempts must fail. A recorded pickup alone must leave the admin totals unchanged.</div>
+<footer><span>SEN4100 &nbsp; / &nbsp; WBS 1.2.1 &nbsp; / &nbsp; Activity A</span><a href="#p1">Screen index</a><span>Review draft &nbsp; · &nbsp; 06 / 08</span></footer></section>
+<section id="p7"><header><span>FoodBridge &nbsp; / &nbsp; FB-02</span><span>FR-06 &nbsp; / &nbsp; Administrator</span></header><h2>Moderate listings and check totals</h2><p class="intro">An administrator can remove an unsuitable offer before reservation and check the quantities actually collected.</p><div class="cols">
+<article><div class="cap"><b>S11</b>Administrator · Moderation</div>
+<div class="frame"><div class="bar"><strong>FoodBridge</strong><span>Accounts &nbsp; / &nbsp; Moderation &nbsp; / &nbsp; Collection totals</span></div><div class="inside"><h3>Listing moderation</h3><div class="blk"><div class="between"><b>Vegetable quiche</b>Available</div><small>Orchard Kitchen · 6 portions · 23 Dec, 19:00</small><div class="buttons"><span class="btn">Remove</span></div></div><div class="blk"><div class="between"><b>Sesame simit</b>Collected</div><small>Orchard Kitchen · 12 items · 23 Dec, 18:00</small></div></div></div><p class="note"><strong>Remove an available offer.</strong> Ask for confirmation before removal. A removed listing disappears from charity browsing. Reserved and collected items stay locked.</p></article>
+<article><div class="cap"><b>S12</b>Administrator · Collection totals</div>
+<div class="frame"><div class="bar"><strong>FoodBridge</strong><span>Accounts &nbsp; / &nbsp; Moderation &nbsp; / &nbsp; Collection totals</span></div><div class="inside"><h3>Collection totals</h3><div class="hint">Total confirmed listings &nbsp; <b>3</b></div><table><thead>
+<tr><th>Unit</th><th>Collected listings</th><th>Total quantity</th></tr></thead><tbody>
+<tr><td>items</td><td>1</td><td>12</td></tr>
+<tr><td>kg</td><td>1</td><td>4</td></tr>
+<tr><td>portions</td><td>1</td><td>8</td></tr></tbody></table><small>Example after three confirmed handovers.</small></div></div><p class="note"><strong>Separate units.</strong> The simit adds one confirmed listing and 12 items. Apples and soup contribute to kg and portions separately. Never combine unlike quantities.</p></article></div>
+<div class="banner"><strong>Review check &nbsp; </strong>Compare the total with three confirmed listings, one cancelled reservation and one unconfirmed pickup. The listing count must still be three.</div>
+<footer><span>SEN4100 &nbsp; / &nbsp; WBS 1.2.1 &nbsp; / &nbsp; Activity A</span><a href="#p1">Screen index</a><span>Review draft &nbsp; · &nbsp; 07 / 08</span></footer></section>
+<section id="p8"><header><span>FoodBridge &nbsp; / &nbsp; FB-02</span><span>Review record &nbsp; / &nbsp; Pending</span></header><h2>Team review and decisions</h2><p class="intro">All four members should check the twelve screens against FR-01 through FR-06. Record each decision in issue #2 or the pull request, then add the date and evidence link below.</p><div class="matrix review"><table><thead>
+<tr><th>Reviewer</th><th>Review focus</th><th>Decision</th><th>Date / evidence</th></tr></thead><tbody>
+<tr><td>Bashar Abdulaziz</td><td>Review lead · donor listings and validation</td><td>Pending</td><td></td></tr>
+<tr><td>Ramzan Ahmad</td><td>Account approval and role access</td><td>Pending</td><td></td></tr>
+<tr><td>Mohammed Salah Al-Naqeeb</td><td>Reservation, cancellation and concurrency</td><td>Pending</td><td></td></tr>
+<tr><td>Abdullah Almesri</td><td>Handover, moderation and totals</td><td>Pending</td><td></td></tr></tbody></table></div>
+<div class="banner"><strong>Open decision &nbsp; / &nbsp; S08</strong> &nbsp; After reservation, should the charity still see its own reserved detail page? PR #29 permits this and hides Reserve. PR #28 expects a missing page. Both designs must block other charities and prevent duplicate reservations. Agree on one outcome and align the tests.</div><p class="ref"><strong>Completion rule.</strong> Record approval or requested changes from each member. Resolve outstanding differences, confirm all six requirements and link the final revision in <a href="https://github.com/CadPosting/foodbridge/issues/2">FB-02</a> before closing it. This draft records no approvals or test results.</p><p class="ref"><strong>Basis.</strong> FoodBridge Milestone 1, §4, p. 4 (acceptance criteria). Milestone 2, §2.2, p. 3 (activity A, WBS 1.2.1, eight person-hours planned). Interface reference: <a href="https://github.com/CadPosting/foodbridge/pull/29">PR #29</a>, commit 0ff48cf. Examples illustrate different points in the workflow.</p>
+<footer><span>SEN4100 &nbsp; / &nbsp; WBS 1.2.1 &nbsp; / &nbsp; Activity A</span><a href="#p1">Screen index</a><span>Review draft &nbsp; · &nbsp; 08 / 08</span></footer></section>
+</main></body></html>
