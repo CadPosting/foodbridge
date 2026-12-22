@@ -10,7 +10,7 @@
       <td>{{ l.title }}</td>
       <td>{{ l.quantity }} {{ l.unit }}</td>
       <td>{{ l.pickup_deadline }}</td>
-      <td>{{ l.status }}</td>
+      <td>{% if l.status == 'available' and l.pickup_deadline <= now %}Expired{% else %}{{ l.status }}{% endif %}</td>
       <td>
         {% if l.status == 'available' %}
           <a href="{{ url_for('listings.edit_listing', listing_id=l.id) }}">Edit</a>
