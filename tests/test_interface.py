@@ -20,10 +20,12 @@ def test_reserved_detail_is_private(app, client, ids):
     lid = add_listing(app, ids["donor"])
     login(client, "c1")
     client.post(f"/reservations/listing/{lid}")
-    assert b"already reserved" in client.get(f"/listings/{lid}").data
+    assert b"Bread" in client.get("/reservations/").data
+    assert b"Bread" not in client.get("/listings/browse").data
     client.post("/auth/logout")
     login(client, "c2")
     assert client.get(f"/listings/{lid}").status_code == 404
+    assert b"Bread" not in client.get("/reservations/").data
 
 
 def test_unrelated_donor_cannot_confirm_or_view(app, client, ids):

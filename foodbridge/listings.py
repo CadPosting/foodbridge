@@ -202,14 +202,6 @@ def listing_detail(listing_id):
            WHERE l.id = ?""",
         (listing_id,),
     ).fetchone()
-    if row is None:
+    if row is None or row["status"] != "available":
         abort(404)
-    if row["status"] != "available":
-        # Only the charity with the active reservation can revisit this page.
-        if row["status"] != "reserved" or not get_db().execute(
-            """SELECT 1 FROM reservations
-               WHERE listing_id=? AND charity_id=? AND status='active'""",
-            (listing_id, g.user["id"]),
-        ).fetchone():
-            abort(404)
     return render_template("listings/detail.html", l=row, now=now_str())
