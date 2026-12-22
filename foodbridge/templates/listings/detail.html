@@ -11,5 +11,11 @@
   {% if l.description %}<p>{{ l.description }}</p>{% endif %}
   <p>Pickup address: {{ l.pickup_location }}</p>
   <p>Pickup deadline: {{ l.pickup_deadline }}</p>
+  {% if not expired %}
+    <form action="{{ url_for('reservations.reserve', listing_id=l.id) }}" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit">Reserve</button>
+    </form>
+  {% endif %}
   <p><a href="{{ url_for('listings.browse') }}">Back to available food</a></p>
 {% endblock %}
