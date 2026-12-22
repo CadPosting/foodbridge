@@ -1,15 +1,32 @@
 {% extends "base.html" %}
-{% block title %}{{ l.title }}{% endblock %}
+{% block title %}Listing details{% endblock %}
 {% block content %}
-  {% set expired = l.pickup_deadline <= now %}
-  <h1>{{ l.title }}</h1>
-  {% if expired %}<p><strong>Expired</strong>: this listing can no longer be reserved.</p>{% endif %}
-  <p>Donor: {{ l.org_name }}</p>
-  <p>Quantity: {{ l.quantity }} {{ l.unit }}</p>
-  <p>Allergens: {{ l.allergens }}</p>
-  {% if l.storage_notes %}<p>Storage: {{ l.storage_notes }}</p>{% endif %}
-  {% if l.description %}<p>{{ l.description }}</p>{% endif %}
-  <p>Pickup address: {{ l.pickup_location }}</p>
-  <p>Pickup deadline: {{ l.pickup_deadline }}</p>
-  <p><a href="{{ url_for('listings.browse') }}">Back to available food</a></p>
+{% if not l %}
+  <h1>Account review</h1>
+  <p>{{ 'Your organisation is waiting for admin approval.' if g.user.status == 'pending' else 'Your organisation is not approved.' }}</p>
+{% else %}
+  {% set expired = l.status == 'available' and l.pickup_deadline <= now %}
+  <article class="panel narrow">
+    <a href="{{ url_for('listings.browse') }}">← Back to available food</a>
+    <h1>{{ l.title }}</h1>
+    <p>{{ l.org_name }} · {{ l.quantity }} {{ l.unit }}</p>
+    {% if l.description %}<p>{{ l.description }}</p>{% endif %}
+    <dl>
+      <dt>Allergens and ingredients</dt><dd>{{ l.allergens }}</dd>
+      <dt>Storage notes</dt><dd>{{ l.storage_notes or 'Not provided' }}</dd>
+      <dt>Pickup address</dt><dd>{{ l.pickup_location }}</dd>
+      <dt>Pickup deadline</dt><dd>{{ l.pickup_deadline|replace('T',' · ') }}</dd>
+    </dl>
+    {% if expired %}
+      <p class="notice"><strong>Expired</strong> · This listing has expired and cannot be reserved.</p>
+    {% elif l.status == 'reserved' %}
+      <p class="notice">You’ve already reserved this donation. <a href="{{ url_for('reservations.mine') }}">My reservations</a></p>
+    {% else %}
+      <form method="post" action="{{ url_for('reservations.reserve',listing_id=l.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit">Reserve</button>
+      </form>
+    {% endif %}
+  </article>
+{% endif %}
 {% endblock %}

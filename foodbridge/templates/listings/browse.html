@@ -1,17 +1,27 @@
 {% extends "base.html" %}
 {% block title %}Available food{% endblock %}
 {% block content %}
+<div class="line heading">
   <h1>Available food</h1>
-  {% if not listings %}<p>Nothing available right now.</p>{% endif %}
-  <table>
-    {% for l in listings %}
-    <tr>
-      <td><a href="{{ url_for('listings.listing_detail', listing_id=l.id) }}">{{ l.title }}</a></td>
-      <td>{{ l.quantity }} {{ l.unit }}</td>
-      <td>{{ l.org_name }}</td>
-      <td>{{ l.pickup_deadline }}</td>
-      <td>{% if l.pickup_deadline <= now %}Expired{% else %}Available{% endif %}</td>
-    </tr>
-    {% endfor %}
-  </table>
+  <input type="search" aria-label="Search food, donor or location" placeholder="Search food, donor or location" id="search">
+</div>
+<p id="empty" {{ 'hidden' if listings }}>No listings found.</p>
+<div class="row g-4">
+{% for l in listings %}
+  {% set expired = l.pickup_deadline <= now %}
+  <div class="col-md-6 col-lg-4 food">
+    <a class="panel" href="{{ url_for('listings.listing_detail', listing_id=l.id) }}">
+      <div class="line">
+        <img src="{{ url_for('static',filename=l.title|food_icon) }}" width="56" height="56" alt="">
+        <span class="tag {{ 'late' if expired }}">{{ 'Expired' if expired else 'Available' }}</span>
+      </div>
+      <h3>{{ l.title }}</h3>
+      <p>{{ l.quantity|int if l.quantity == l.quantity|int else l.quantity }} {{ l.unit }} · {{ l.org_name }}</p>
+      <p>{{ l.pickup_location }}</p>
+      <p>Pick up by {{ l.pickup_deadline|replace('T',' · ') }}</p>
+      <strong>View details →</strong>
+    </a>
+  </div>
+{% endfor %}
+</div>
 {% endblock %}

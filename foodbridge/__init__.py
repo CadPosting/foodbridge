@@ -50,8 +50,45 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
     app.register_blueprint(admin.bp)
     app.register_blueprint(listings.bp)
     app.register_blueprint(reservations.bp)
+
+    @app.context_processor
+    def navigation():
+        from flask import g
+        menus = {
+            "donor": [("My listings", "listings.my_listings"),
+                      ("Pending collections", "reservations.pending")],
+            "charity": [("Available food", "listings.browse"),
+                        ("My reservations", "reservations.mine")],
+            "admin": [("Accounts", "admin.accounts"), ("Moderation", "admin.listings"),
+                      ("Collection totals", "admin.totals")],
+        }
+        return {"links": menus[g.user["role"]] if g.user else []}
+
     @app.route("/")
     def index() -> str:
-        return render_template("index.html")
+        from flask import g
+        if not g.user or g.user["status"] != "approved":
+            return render_template("index.html")
+        uid = g.user["id"]
+        conn = db.get_db()
+        if g.user["role"] == "donor":
+            counts = conn.execute(
+                """SELECT COUNT(*) AS 'Total listings',
+                   COUNT(*) FILTER (WHERE status='reserved') AS 'Reserved',
+                   COUNT(*) FILTER (WHERE status='collected') AS 'Collected'
+                   FROM listings WHERE donor_id=?""", (uid,))
+        elif g.user["role"] == "charity":
+            counts = conn.execute(
+                """SELECT COUNT(*) FILTER (WHERE r.status='active' AND c.id IS NULL) AS 'To pick up',
+                   COUNT(*) FILTER (WHERE r.status='active' AND c.id IS NOT NULL) AS 'Awaiting confirmation',
+                   COUNT(*) FILTER (WHERE r.status='completed') AS 'Completed'
+                   FROM reservations r LEFT JOIN collections c ON c.reservation_id=r.id
+                   WHERE r.charity_id=?""", (uid,))
+        else:
+            counts = conn.execute(
+                """SELECT (SELECT COUNT(*) FROM users WHERE status='pending') AS 'Pending accounts',
+                   (SELECT COUNT(*) FROM listings) AS 'Total listings',
+                   (SELECT COUNT(*) FROM collections WHERE donor_confirmed_at IS NOT NULL) AS 'Confirmed collections'""")
+        return render_template("index.html", stats=dict(counts.fetchone()).items())
 
     return app
