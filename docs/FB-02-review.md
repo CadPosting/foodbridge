@@ -5,7 +5,7 @@
 Open the [eight-page PDF](FB-02-wireframes.pdf) or download the
 [HTML source](FB-02-wireframes.html) and open it in a browser. The drawings
 represent the proposed interface in [PR #29](https://github.com/CadPosting/foodbridge/pull/29)
-at commit `0ff48cf`. They illustrate expected behaviour. Record test results separately under FB-09.
+at commit `77af358`. They illustrate expected behaviour. Record test results separately under FB-09.
 
 ## Requirements to confirm
 
@@ -29,12 +29,13 @@ review in a comment if he opens the pull request.
 | Mohammed Salah Al-Naqeeb | Pending | |
 | Abdullah Almesri | Pending | |
 
-### Decision needed for S08
+### S08 and S09 review check
 
-After a reservation, [PR #28](https://github.com/CadPosting/foodbridge/pull/28)
-expects a 404 on the details page. PR #29 lets the reserving charity revisit
-the page without a Reserve button. Agree on one outcome and update the corresponding
-tests. Other charities must have no access to the reserved donation.
+Confirm that the interface follows [PR #28](https://github.com/CadPosting/foodbridge/pull/28).
+When the charity selects Reserve, the listing leaves Available food and the
+charity lands on My reservations. The old detail URL returns 404 for all
+charities. Only the charity that reserved the listing sees the pickup there.
+At the deadline minute, the page hides Reserve and the server rejects a new claim.
 
 Close FB-02 once all four reviews are recorded, the six requirements are confirmed
 and the decisions are reflected in the final revision. To refresh the PDF after
