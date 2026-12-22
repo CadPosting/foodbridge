@@ -17,6 +17,9 @@
       {% if g.user.role == 'charity' %}
         <a href="{{ url_for('reservations.mine') }}">My reservations</a>
       {% endif %}
+            {% if g.user.role == 'donor' %}
+        <a href="{{ url_for('reservations.pending') }}">Pending Collections</a>
+      {% endif %}
       <span>{{ g.user.org_name }} ({{ g.user.role }}, {{ g.user.status }})</span>
       <form action="{{ url_for('auth.logout') }}" method="post" style="display:inline">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
