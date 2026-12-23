@@ -51,7 +51,7 @@ def reserve(listing_id: int) -> Any:
         db.execute("BEGIN IMMEDIATE")
         cur = db.execute(
             "UPDATE listings SET status = 'reserved', updated_at = CURRENT_TIMESTAMP"
-            " WHERE id = ? AND status = 'available' AND pickup_deadline >= ?",
+            " WHERE id = ? AND status = 'available' AND pickup_deadline > ?",
             (listing_id, now_iso()),
         )
         if cur.rowcount == 0:
@@ -94,7 +94,7 @@ def cancel(reservation_id: int) -> Any:
     db.execute("UPDATE listings SET status = 'available', updated_at = CURRENT_TIMESTAMP"
                " WHERE id = ? AND status = 'reserved'", (res["listing_id"],))
     db.commit()
-    expired = res["pickup_deadline"] < now_iso()
+    expired = res["pickup_deadline"] <= now_iso()
     log.info("Charity %s cancelled reservation %s", g.user["id"], reservation_id)
     flash("Reservation cancelled." + (" The listing has expired, so it won't be offered again."
                                       if expired else " The listing is available to others again."))

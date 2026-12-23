@@ -9,7 +9,7 @@
         <th>Food</th>
         <th>Quantity</th>
         <th>Charity</th>
-        <th>Pickup Recorded</th>
+        <th>Pickup recorded (UTC)</th>
         <th>Action</th>
     </tr>
 
@@ -22,7 +22,7 @@
         <td>
             <form action="{{ url_for('reservations.confirm', reservation_id=r.id) }}" method="post">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <button type="submit">Confirm Collection</button>
+                <button type="submit">Confirm collection</button>
             </form>
         </td>
     </tr>

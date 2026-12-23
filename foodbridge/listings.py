@@ -4,12 +4,26 @@ from datetime import datetime
 from flask import (Blueprint, abort, flash, g, redirect, render_template,
                    request, url_for)
 
-from .auth import role_required
+from .auth import login_required, role_required
 from .db import get_db
 
 bp = Blueprint("listings", __name__, url_prefix="/listings")
 
 UNITS = ("kg", "portions", "items", "litres")
+
+
+@bp.app_template_filter("food_icon")
+def food_icon(title):
+    words = title.casefold().split()
+    for name, keywords in {
+        "bread": {"bread", "simit", "rolls", "börek", "tart"},
+        "soup": {"soup", "stew", "çorba"},
+        "fruit": {"fruit", "apples", "tomatoes"},
+    }.items():
+        if keywords.intersection(words):
+            return name + ".svg"
+    return "box.svg"
+
 
 def now_str():
     # Same format the form sends and the database stores, so text comparison works.
@@ -170,14 +184,18 @@ def browse():
         """SELECT l.*, u.org_name
            FROM listings l JOIN users u ON u.id = l.donor_id
            WHERE l.status = 'available'
-           ORDER BY l.pickup_deadline ASC"""
+           ORDER BY l.pickup_deadline <= ?, l.pickup_deadline ASC""", (now_str(),)
     ).fetchall()
     return render_template("listings/browse.html", listings=rows, now=now_str())
 
 
 @bp.route("/<int:listing_id>")
-@role_required("charity")
+@login_required
 def listing_detail(listing_id):
+    if g.user["role"] != "charity":
+        abort(403)
+    if g.user["status"] != "approved":
+        return render_template("listings/detail.html", l=None), 403
     row = get_db().execute(
         """SELECT l.*, u.org_name
            FROM listings l JOIN users u ON u.id = l.donor_id
