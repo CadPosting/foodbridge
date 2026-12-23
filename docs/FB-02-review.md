@@ -25,7 +25,7 @@ review in a comment if he opens the pull request.
 | Member | Decision | Dated comment link |
 | --- | --- | --- |
 | Bashar Abdulaziz (lead) | Approved | |
-| Ramzan Ahmad | Approved | |https://github.com/CadPosting/foodbridge/issues/2\#issuecomment-8004346304
+| Ramzan Ahmad | Approved | | https://github.com/CadPosting/foodbridge/issues/2\#issuecomment-8004346304
 | Mohammed Salah Al-Naqeeb | Approved | |
 | Abdullah Almesri | Approved | |
 
