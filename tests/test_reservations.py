@@ -144,3 +144,172 @@ def test_database_blocks_second_active_reservation(app, ids) -> None:
         db.execute("INSERT INTO reservations (listing_id, charity_id) VALUES (?, ?)", (lid, ids["c1"]))
         with pytest.raises(sqlite3.IntegrityError):
             db.execute("INSERT INTO reservations (listing_id, charity_id) VALUES (?, ?)", (lid, ids["c2"]))
+            
+            # FB-07: Two-party collection confirmation
+
+def test_two_party_collection(app, client, ids):
+    lid = add_listing(app, ids["donor"])
+
+    # Charity reserves the food
+    login(client, "c1")
+    client.post(f"/reservations/listing/{lid}")
+
+    with app.app_context():
+        db = get_db()
+        rid = db.execute(
+            "SELECT id FROM reservations WHERE listing_id = ?",
+            (lid,)
+        ).fetchone()["id"]
+
+    # Charity records pickup
+    response = client.post(f"/reservations/{rid}/collect")
+    assert response.status_code == 302
+
+    # Food must remain reserved until donor confirms
+    assert state(app, lid) == ("reserved", 1)
+
+    # Donor logs in
+    client.post("/auth/logout")
+    login(client, "donor")
+
+    # Donor confirms collection
+    response = client.post(f"/reservations/{rid}/confirm")
+    assert response.status_code == 302
+
+    # Food must now be collected
+    assert state(app, lid) == ("collected", 0)
+    
+def test_donor_cannot_confirm_before_pickup(app, client, ids):
+    lid = add_listing(app, ids["donor"])
+
+    login(client, "c1")
+    client.post(f"/reservations/listing/{lid}")
+
+    with app.app_context():
+        db = get_db()
+        rid = db.execute(
+            "SELECT id FROM reservations WHERE listing_id = ?",
+            (lid,)
+        ).fetchone()["id"]
+
+    client.post("/auth/logout")
+    login(client, "donor")
+
+    # Donor tries to confirm before charity records pickup
+    response = client.post(f"/reservations/{rid}/confirm")
+
+    assert response.status_code == 404
+    assert state(app, lid) == ("reserved", 1)
+    
+def test_cannot_cancel_after_pickup(app, client, ids):
+    lid = add_listing(app, ids["donor"])
+
+    login(client, "c1")
+    client.post(f"/reservations/listing/{lid}")
+
+    with app.app_context():
+        db = get_db()
+        rid = db.execute(
+            "SELECT id FROM reservations WHERE listing_id = ?",
+            (lid,)
+        ).fetchone()["id"]
+
+    # Charity records pickup
+    client.post(f"/reservations/{rid}/collect")
+
+    # Charity attempts cancellation
+    response = client.post(f"/reservations/{rid}/cancel")
+
+    assert response.status_code == 404
+    assert state(app, lid) == ("reserved", 1)
+    
+def test_other_charity_cannot_collect(app, client, ids):
+    lid = add_listing(app, ids["donor"])
+
+    login(client, "c1")
+    client.post(f"/reservations/listing/{lid}")
+
+    with app.app_context():
+        db = get_db()
+        rid = db.execute(
+            "SELECT id FROM reservations WHERE listing_id = ?",
+            (lid,)
+        ).fetchone()["id"]
+
+    client.post("/auth/logout")
+    login(client, "c2")
+
+    # Another charity attempts to record pickup
+    response = client.post(f"/reservations/{rid}/collect")
+
+    assert response.status_code == 404
+
+    with app.app_context():
+        db = get_db()
+        count = db.execute(
+            "SELECT COUNT(*) FROM collections WHERE reservation_id = ?",
+            (rid,)
+        ).fetchone()[0]
+
+    assert count == 0
+    
+def test_duplicate_collection_prevented(app, client, ids):
+    lid = add_listing(app, ids["donor"])
+
+    login(client, "c1")
+    client.post(f"/reservations/listing/{lid}")
+
+    with app.app_context():
+        db = get_db()
+        rid = db.execute(
+            "SELECT id FROM reservations WHERE listing_id = ?",
+            (lid,)
+        ).fetchone()["id"]
+
+    # First pickup confirmation
+    client.post(f"/reservations/{rid}/collect")
+
+    # Second pickup confirmation
+    response = client.post(
+        f"/reservations/{rid}/collect",
+        follow_redirects=True
+    )
+
+    assert b"Collection already recorded." in response.data
+
+    with app.app_context():
+        db = get_db()
+        count = db.execute(
+            "SELECT COUNT(*) FROM collections WHERE reservation_id = ?",
+            (rid,)
+        ).fetchone()[0]
+
+    assert count == 1
+    
+def test_duplicate_donor_confirmation(app, client, ids):
+    lid = add_listing(app, ids["donor"])
+
+    login(client, "c1")
+    client.post(f"/reservations/listing/{lid}")
+
+    with app.app_context():
+        db = get_db()
+        rid = db.execute(
+            "SELECT id FROM reservations WHERE listing_id = ?",
+            (lid,)
+        ).fetchone()["id"]
+
+    client.post(f"/reservations/{rid}/collect")
+
+    client.post("/auth/logout")
+    login(client, "donor")
+
+    # First confirmation succeeds
+    response = client.post(f"/reservations/{rid}/confirm")
+    assert response.status_code == 302
+
+    # Second confirmation is rejected
+    response = client.post(f"/reservations/{rid}/confirm")
+    assert response.status_code == 404
+
+    assert state(app, lid) == ("collected", 0)

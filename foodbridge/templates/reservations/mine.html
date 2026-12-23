@@ -7,13 +7,24 @@
     {% for r in reservations %}
     <tr>
       <td>{{ r.title }}</td><td>{{ r.quantity }} {{ r.unit }}</td><td>{{ r.donor }}</td>
-      <td>{{ r.pickup_location }}</td><td>{{ r.pickup_deadline }}</td><td>{{ r.status }}</td>
+      <td>{{ r.pickup_location }}</td><td>{{ r.pickup_deadline|replace('T',' · ') }}</td><td>{{ r.status }}</td>
       <td>
         {% if r.status == 'active' %}
-          <form action="{{ url_for('reservations.cancel', reservation_id=r.id) }}" method="post" style="display:inline">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <button type="submit">Cancel</button>
-          </form>
+          {% if r.charity_recorded_at %}
+            <span>Waiting for donor confirmation</span>
+          {% else %}
+            <form action="{{ url_for('reservations.collect', reservation_id=r.id) }}" method="post" style="display:inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit">Record pickup</button>
+            </form>
+
+            <form action="{{ url_for('reservations.cancel', reservation_id=r.id) }}" method="post" style="display:inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="danger">Cancel</button>
+            </form>
+          {% endif %}
+        {% elif r.status == 'completed' %}
+          <span>Collection confirmed</span>
         {% endif %}
       </td>
     </tr>

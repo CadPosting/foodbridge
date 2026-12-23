@@ -1,8 +1,9 @@
 {% extends "base.html" %}
 {% block title %}{{ "Edit listing" if editing else "New listing" }}{% endblock %}
 {% block content %}
+  <section class="panel narrow">
   <h1>{{ "Edit listing" if editing else "Create a food listing" }}</h1>
-  <form method="post">
+  <form class="fields pair" method="post">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
     <label>Food name
@@ -43,4 +44,5 @@
 
     <button type="submit">{{ "Save changes" if editing else "Create listing" }}</button>
   </form>
+  </section>
 {% endblock %}
