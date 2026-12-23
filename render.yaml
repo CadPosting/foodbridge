@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: foodbridge
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt gunicorn==23.0.0
+    # One worker: the database is a single SQLite file seeded at boot.
+    startCommand: gunicorn --workers 1 --threads 4 --bind 0.0.0.0:$PORT wsgi:app
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.1
+      - key: FOODBRIDGE_SECRET_KEY
+        generateValue: true
+      - key: DEMO_PASSWORD
+        sync: false

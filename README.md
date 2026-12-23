@@ -21,3 +21,8 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/flask --app foodbridge run --debug
 .venv/bin/python -m pytest tests           # pass "tests"; the [7] in the folder path confuses pytest otherwise
 ```
+
+## Hosted demo on Render
+`render.yaml` sets up a free Render web service that runs `wsgi.py` with gunicorn. On Render, choose New > Blueprint, pick this repo, and enter a `DEMO_PASSWORD` when asked. Render generates the secret key itself.
+
+The free disk is wiped whenever the service restarts or redeploys, so every boot starts with the 100 demo listings again and anything users added is gone. The demo accounts (donor@, charity@ and admin@example.com) use `DEMO_PASSWORD`, not the password in `docs/interface.md`. Anyone can register on the public site, but new accounts stay pending until an admin approves them.
