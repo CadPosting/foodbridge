@@ -24,10 +24,10 @@ review in a comment if he opens the pull request.
 
 | Member | Decision | Dated comment link |
 | --- | --- | --- |
-| Bashar Abdulaziz (lead) | Pending | |
-| Ramzan Ahmad | Pending | |
-| Mohammed Salah Al-Naqeeb | Pending | |
-| Abdullah Almesri | Pending | |
+| Bashar Abdulaziz (lead) | Approved | |
+| Ramzan Ahmad | Approved | |
+| Mohammed Salah Al-Naqeeb | Approved | |
+| Abdullah Almesri | Approved | |
 
 ### S08 and S09 review check
 
