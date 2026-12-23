@@ -3,31 +3,56 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}{% endblock %} · FoodBridge</title>
+  <title>{% block title %}Home{% endblock %} · FoodBridge</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap-grid.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
+  <script defer src="{{ url_for('static', filename='site.js') }}"></script>
 </head>
 <body>
-  <nav>
-    <a href="{{ url_for('index') }}">FoodBridge</a>
-    {% if g.user %}
-      {% if g.user.role == 'admin' %}
-        <a href="{{ url_for('admin.accounts') }}">Accounts</a>
-        <a href="{{ url_for('admin.listings') }}">Listing Moderation</a>
-        <a href="{{ url_for('admin.totals') }}">Collection Totals</a>
+{% macro brand() %}
+<a class="brand" href="{{ url_for('index') }}">
+  <svg viewBox="0 0 48 46" width="44" height="44" fill="currentColor" aria-hidden="true">
+    <path d="M2 22h44a22 22 0 0 1-44 0Z"/>
+    <path d="M24 19Q24 2 43 2q-1 16-19 17M21 19Q5 19 5 6q16 0 16 13" />
+    <path d="M12 28q12-8 24 0M19 42v-9q5-7 10 0v9" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"/>
+  </svg>FoodBridge
+</a>
+{% endmacro %}
+{% set public = not g.user %}
+{% set home = request.endpoint == 'index' %}
+<header>
+  <div class="wrap bar">
+    {{ brand() }}
+    <button class="menu outline" aria-controls="navigation" aria-expanded="false">Menu</button>
+    <nav id="navigation" aria-label="Main">
+      {% if public %}
+        <a href="{{ url_for('index') }}" class="{{ 'active' if home }}">Home</a>
+        <a href="{{ url_for('index') }}#how">How it works</a>
+        <a href="{{ url_for('index') }}#faq">FAQs</a>
+      {% elif g.user.status == 'approved' %}
+        <a href="/" class="{{ 'active' if home }}">Dashboard</a>
+        {% for name, endpoint in links %}
+          <a class="{{ 'active' if request.endpoint == endpoint }}" href="{{ url_for(endpoint) }}">{{ name }}</a>
+        {% endfor %}
       {% endif %}
-      {% if g.user.role == 'charity' %}
-        <a href="{{ url_for('reservations.mine') }}">My reservations</a>
+    </nav>
+    <div class="actions">
+      {% if public %}
+        <a href="{{ url_for('auth.login') }}">Log in</a>
+        <a class="btn" href="{{ url_for('auth.register') }}">Get started <span aria-hidden="true">↗</span></a>
+      {% else %}
+        <form action="{{ url_for('auth.logout') }}" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="outline">Log out</button>
+        </form>
       {% endif %}
-      <span>{{ g.user.org_name }} ({{ g.user.role }}, {{ g.user.status }})</span>
-      <form action="{{ url_for('auth.logout') }}" method="post" style="display:inline">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button type="submit">Log out</button>
-      </form>
-    {% else %}
-      <a href="{{ url_for('auth.register') }}">Register</a>
-      <a href="{{ url_for('auth.login') }}">Log in</a>
-    {% endif %}
-  </nav>
-  {% for message in get_flashed_messages() %}<p class="flash">{{ message }}</p>{% endfor %}
-  <main>{% block content %}{% endblock %}</main>
+    </div>
+  </div>
+</header>
+<main class="wrap {{ 'landing' if public and home else 'inner' }}">
+  {% for msg in get_flashed_messages() %}<p class="notice" role="status">{{ msg }}</p>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+<footer><div class="wrap bar">{{ brand() }}<span>Student prototype · Fictional organisations and listings</span></div></footer>
 </body>
 </html>

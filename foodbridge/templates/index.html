@@ -1,12 +1,69 @@
 {% extends "base.html" %}
-{% block title %}Home{% endblock %}
 {% block content %}
-  <h1>FoodBridge</h1>
-  {% if g.user %}<p>Logged in as {{ g.user.email }}.</p>{% else %}<p>Log in or register your organisation.</p>{% endif %}
-  {% if g.user and g.user.role == 'donor' %}
-    <p>
-      <a href="{{ url_for('listings.my_listings') }}">My listings</a> ·
-      <a href="{{ url_for('listings.create_listing') }}">New listing</a>
-    </p>
+{% if public %}
+<section class="hero">
+  <div>
+    <div class="tag"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><path d="M20 10q0 5-8 12-8-7-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></svg> Istanbul, Türkiye</div>
+    <h1>Good food.<br><em>Better shared.</em></h1>
+    <p>FoodBridge connects local food donors with charities in Istanbul so surplus food reaches people who need it.</p>
+    <div class="actions">
+      <a class="btn" href="{{ url_for('auth.register', role='donor') }}">Donate food <span aria-hidden="true">→</span></a>
+      <a class="btn outline" href="{{ url_for('auth.register', role='charity') }}">Join as a charity</a>
+    </div>
+  </div>
+  <img class="art" src="{{ url_for('static', filename='share.png') }}" alt="Two volunteers sharing a box of food in Istanbul">
+</section>
+<section id="how">
+  <h2>How it works</h2>
+  <div class="row g-4">
+    {% for name, title, text in [
+      ('box', 'List surplus food', 'Donors add the food, quantity, pickup location and deadline.'),
+      ('check', 'Reserve a listing', 'Charities browse available food and reserve a whole donation.'),
+      ('heart', 'Collect and confirm', 'The charity records pickup and the donor confirms the handover.')] %}
+    <div class="col-md-4">
+      <article class="step">
+        <div class="line"><img width="68" height="68" alt="" src="{{ url_for('static',filename=name+'.svg') }}"><b>0{{ loop.index }}</b></div>
+        <h3>{{ title }}</h3><p>{{ text }}</p>
+      </article>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+<section id="faq">
+  <h2>Frequently asked questions</h2>
+  {% for q,a in [
+    ('Who can donate food?', 'Cafés, bakeries, restaurants and other food businesses can register as donors. An administrator reviews each organisation before it can post or reserve food.'),
+    ('How does pickup work?', 'An approved charity reserves a listing and collects the entire donation at the address shown before its deadline. FoodBridge does not provide delivery.'),
+    ('Can a charity cancel a reservation?', 'Yes. Open My reservations and choose Cancel before recording pickup. If the deadline has passed, the food can no longer be reserved.'),
+    ('Are these real donations?', 'This is a university prototype. All organisations and listings in the demo are fictional.')] %}
+    <details><summary>{{ q }}</summary><p>{{ a }}</p></details>
+  {% endfor %}
+</section>
+{% else %}
+<section class="dashboard">
+  <div class="tag">{{ g.user.role|capitalize }} · {{ g.user.status|capitalize }}</div>
+  <h1>{{ g.user.org_name }}</h1>
+  <p>{{ g.user.email }}</p>
+  {% if g.user.status == 'pending' %}
+    <p class="notice">Your account is waiting for admin approval. Check back after your organisation has been reviewed.</p>
+  {% elif g.user.status == 'rejected' %}
+    <p class="notice">Your registration was declined. Contact the administrator to request a review.</p>
+  {% else %}
+    <div class="actions">
+      {% if g.user.role == 'donor' %}<a class="btn" href="{{ url_for('listings.create_listing') }}">+ New listing</a>{% endif %}
+      {% for name, endpoint in links %}
+        <a class="btn {{ 'outline' if not loop.first or g.user.role=='donor' }}" href="{{ url_for(endpoint) }}">{{ name }} →</a>
+      {% endfor %}
+    </div>
   {% endif %}
+</section>
+{% if stats %}
+<h2 class="left">Overview</h2>
+<div class="row g-4">
+  {% for label, value in stats %}
+    <div class="col-md-4"><article class="step"><strong class="count">{{ value }}</strong>{{ label }}</article></div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endif %}
 {% endblock %}

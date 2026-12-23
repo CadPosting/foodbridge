@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Listing details{% endblock %}
+{% block content %}
+{% if not l %}
+  <h1>Account review</h1>
+  <p>{{ 'Your organisation is waiting for admin approval.' if g.user.status == 'pending' else 'Your organisation is not approved.' }}</p>
+{% else %}
+  {% set expired = l.pickup_deadline <= now %}
+  <article class="panel narrow">
+    <a href="{{ url_for('listings.browse') }}">← Back to available food</a>
+    <h1>{{ l.title }}</h1>
+    <p>{{ l.org_name }} · {{ l.quantity }} {{ l.unit }}</p>
+    {% if l.description %}<p>{{ l.description }}</p>{% endif %}
+    <dl>
+      <dt>Allergens and ingredients</dt><dd>{{ l.allergens }}</dd>
+      <dt>Storage notes</dt><dd>{{ l.storage_notes or 'Not provided' }}</dd>
+      <dt>Pickup address</dt><dd>{{ l.pickup_location }}</dd>
+      <dt>Pickup deadline</dt><dd>{{ l.pickup_deadline|replace('T',' · ') }}</dd>
+    </dl>
+    {% if expired %}
+      <p class="notice"><strong>Expired</strong> · This listing has expired and cannot be reserved.</p>
+    {% else %}
+      <form method="post" action="{{ url_for('reservations.reserve',listing_id=l.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit">Reserve</button>
+      </form>
+    {% endif %}
+  </article>
+{% endif %}
+{% endblock %}
