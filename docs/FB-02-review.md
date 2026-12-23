@@ -18,16 +18,18 @@ at commit `77af358`. They illustrate expected behaviour. Record test results sep
 
 ## Team review
 
-Each member should review all six requirements and add a comment to the issue or pull request.
-Include the revision, screen IDs, decision and any changes needed. Bashar can record his own
-review in a comment if he opens the pull request.
+All four team members reviewed and approved the requirements
+and wireframes on 23 December 2026.
 
 | Member | Decision | Dated comment link |
 | --- | --- | --- |
-| Bashar Abdulaziz (lead) | Approved | |
-| Ramzan Ahmad | Approved | | https://github.com/CadPosting/foodbridge/issues/2\#issuecomment-8004346304
-| Mohammed Salah Al-Naqeeb | Approved | |
-| Abdullah Almesri | Approved | |
+| Bashar Abdulaziz (lead) | Approved | [23 Dec 2026](https://github.com/CadPosting/foodbridge/issues/2#issuecomment-8004676848) |
+| Ramzan Ahmad | Approved | [23 Dec 2026](https://github.com/CadPosting/foodbridge/issues/2#issuecomment-8004346304) |
+| Mohammed Salah Al-Naqeeb | Approved | [23 Dec 2026](https://github.com/CadPosting/foodbridge/issues/2#issuecomment-8005979801) |
+| Abdullah Almesri | Approved | [23 Dec 2026](https://github.com/CadPosting/foodbridge/issues/2#issuecomment-8005189117) |
+
+All six functional requirements (FR-01 to FR-06) have been
+confirmed. No outstanding changes were requested.
 
 ### S08 and S09 review check
 
