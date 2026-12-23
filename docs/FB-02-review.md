@@ -18,7 +18,8 @@ at commit `77af358`. They illustrate expected behaviour. Record test results sep
 
 ## Team review
 
-All four members approved FB-02 on [issue #2](https://github.com/CadPosting/foodbridge/issues/2).
+All four team members reviewed and approved the requirements
+and wireframes on 23 December 2026. No changes were requested.
 The wireframes remain unchanged from [revision 8f643d1](https://github.com/CadPosting/foodbridge/tree/8f643d1/docs).
 Page 8 captures the review form before sign-off. The table below records the final decisions.
 
